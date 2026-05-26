@@ -12,13 +12,23 @@ RSpec.describe 'Super Admin Application Config API', type: :request do
     end
 
     context 'when it is an authenticated super admin' do
-      let!(:config) { create(:installation_config, { name: 'FB_APP_ID', value: 'TESTVALUE' }) }
+      let!(:config) { InstallationConfig.find_or_initialize_by(name: 'FB_APP_ID').tap { |record| record.update!(value: 'TESTVALUE') } }
 
       it 'shows the app_config page' do
         sign_in(super_admin, scope: :super_admin)
         get '/super_admin/app_config?config=facebook'
         expect(response).to have_http_status(:success)
         expect(response.body).to include(config.value)
+      end
+
+      it 'groups Captain model and embedding settings' do
+        sign_in(super_admin, scope: :super_admin)
+        get '/super_admin/app_config?config=captain'
+
+        expect(response).to have_http_status(:success)
+        expect(response.body).to include('Captain Model')
+        expect(response.body).to include('Embeddings and documents')
+        expect(response.body).to include('Embedding Model')
       end
     end
   end
